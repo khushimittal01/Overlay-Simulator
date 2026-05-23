@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InterviewIQ — AI Interview Coach</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<!-- SCREEN 1: SETUP -->
+<div id="screen-setup" class="screen active">
+    <div class="bg-grid"></div>
+    <div class="setup-container">
+        <div class="logo-area">
+            <div class="logo-icon">
+                <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+                    <circle cx="18" cy="18" r="17" stroke="var(--accent)" stroke-width="2"/>
+                    <path d="M10 18 L16 24 L26 12" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </div>
+            <span class="logo-text">InterviewIQ</span>
+        </div>
+        <div class="setup-card">
+            <div class="setup-header">
+                <h1>Your AI Interview Coach</h1>
+                <p>Real-time feedback on confidence, clarity, and communication</p>
+            </div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Your Name</label>
+                    <input type="text" id="candidate-name" placeholder="e.g. Khushi Sharma" />
+                </div>
+                <div class="form-group">
+                    <label>Target Role</label>
+                    <input type="text" id="job-role" placeholder="e.g. Software Engineer" />
+                </div>
+                <div class="form-group full-width">
+                    <label>Interview Type</label>
+                    <div class="type-selector">
+                        <button class="type-btn active" data-type="HR">HR Round</button>
+                        <button class="type-btn" data-type="Technical">Technical</button>
+                        <button class="type-btn" data-type="Behavioral">Behavioral</button>
+                        <button class="type-btn" data-type="Mixed">Mixed</button>
+                    </div>
+                </div>
+            </div>
+            <button class="start-btn" onclick="startInterview()">
+                <span>Begin Interview</span>
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                    <path d="M4 10H16M16 10L11 5M16 10L11 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+            </button>
+            <div class="features-row">
+                <div class="feat"><div class="feat-dot"></div>Filler Word Detection</div>
+                <div class="feat"><div class="feat-dot" style="background:var(--teal)"></div>Confidence Scoring</div>
+                <div class="feat"><div class="feat-dot" style="background:var(--purple)"></div>Live AI Coaching</div>
+                <div class="feat"><div class="feat-dot" style="background:var(--gold)"></div>Performance Report</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- SCREEN 2: INTERVIEW -->
+<div id="screen-interview" class="screen">
+    <div class="interview-layout">
+        <!-- LEFT PANEL -->
+        <aside class="left-panel">
+            <div class="panel-logo">
+                <div class="logo-icon small">
+                    <svg width="22" height="22" viewBox="0 0 36 36" fill="none">
+                        <circle cx="18" cy="18" r="17" stroke="var(--accent)" stroke-width="2"/>
+                        <path d="M10 18 L16 24 L26 12" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <span class="logo-text small">InterviewIQ</span>
+            </div>
+
+            <div class="session-info">
+                <div class="info-chip" id="panel-name">—</div>
+                <div class="info-chip" id="panel-role">—</div>
+                <div class="info-chip accent" id="panel-type">—</div>
+            </div>
+
+            <div class="live-meters">
+                <div class="meter-label">Live Metrics</div>
+                <div class="meter-item">
+                    <span>Confidence</span>
+                    <div class="meter-bar"><div class="meter-fill confidence-fill" style="width:0%"></div></div>
+                    <span class="meter-val" id="conf-val">—</span>
+                </div>
+                <div class="meter-item">
+                    <span>Clarity</span>
+                    <div class="meter-bar"><div class="meter-fill clarity-fill" style="width:0%"></div></div>
+                    <span class="meter-val" id="clar-val">—</span>
+                </div>
+                <div class="meter-item">
+                    <span>Relevance</span>
+                    <div class="meter-bar"><div class="meter-fill relevance-fill" style="width:0%"></div></div>
+                    <span class="meter-val" id="relev-val">—</span>
+                </div>
+            </div>
+
+            <div class="filler-tracker">
+                <div class="meter-label">Filler Words</div>
+                <div class="filler-count-big" id="filler-total">0</div>
+                <div class="filler-list" id="filler-list"></div>
+            </div>
+
+            <div class="q-counter">
+                <div class="meter-label">Progress</div>
+                <div class="q-dots" id="q-dots">
+                    <div class="q-dot active"></div>
+                </div>
+            </div>
+
+            <button class="end-btn" onclick="endInterview()">End & Get Report</button>
+        </aside>
+
+        <!-- MAIN AREA -->
+        <main class="interview-main">
+            <div class="question-area">
+                <div class="q-badge">
+                    <span id="q-number-badge">Question 1</span>
+                    <div class="recording-dot" id="rec-dot"></div>
+                </div>
+                <div class="question-bubble" id="question-text">
+                    Loading your first question...
+                </div>
+            </div>
+
+            <div class="tips-bar" id="tips-bar" style="display:none">
+                <div class="tips-label">💡 Live Tips</div>
+                <div class="tips-content" id="tips-content"></div>
+            </div>
+
+            <div class="answer-area">
+                <textarea 
+                    id="answer-input" 
+                    placeholder="Type your answer here, or use the microphone button below to speak..."
+                    rows="6"
+                ></textarea>
+                <div class="answer-controls">
+                    <button class="mic-btn" id="mic-btn" onclick="toggleSpeech()" title="Click to speak">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                            <rect x="9" y="2" width="6" height="11" rx="3" stroke="currentColor" stroke-width="2"/>
+                            <path d="M5 10C5 14.4183 8.13401 18 12 18C15.866 18 19 14.4183 19 10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                            <line x1="12" y1="18" x2="12" y2="22" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                        <span id="mic-label">Speak</span>
+                    </button>
+                    <div class="word-count" id="word-count">0 words</div>
+                    <button class="submit-btn" onclick="submitAnswer()" id="submit-btn">
+                        Submit Answer
+                        <svg width="16" height="16" viewBox="0 0 20 20" fill="none">
+                            <path d="M4 10H16M16 10L11 5M16 10L11 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- FEEDBACK CARD (appears after submit) -->
+            <div class="feedback-card" id="feedback-card" style="display:none">
+                <div class="feedback-header">
+                    <span class="feedback-title">Answer Analysis</span>
+                    <div class="overall-badge" id="overall-badge">—</div>
+                </div>
+                <div class="feedback-body">
+                    <div class="fb-section">
+                        <div class="fb-label green">✓ Strengths</div>
+                        <ul class="fb-list" id="strengths-list"></ul>
+                    </div>
+                    <div class="fb-section">
+                        <div class="fb-label amber">↑ Improve</div>
+                        <ul class="fb-list" id="improvements-list"></ul>
+                    </div>
+                </div>
+                <div class="brief-feedback" id="brief-feedback"></div>
+                <button class="next-q-btn" id="next-q-btn" onclick="showNextQuestion()">
+                    Next Question →
+                </button>
+            </div>
+        </main>
+    </div>
+</div>
+
+<!-- SCREEN 3: REPORT -->
+<div id="screen-report" class="screen">
+    <div class="report-container">
+        <div class="report-header">
+            <div class="report-logo">
+                <div class="logo-icon small">
+                    <svg width="22" height="22" viewBox="0 0 36 36" fill="none">
+                        <circle cx="18" cy="18" r="17" stroke="var(--accent)" stroke-width="2"/>
+                        <path d="M10 18 L16 24 L26 12" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <span class="logo-text small">InterviewIQ</span>
+            </div>
+            <div class="report-title-area">
+                <h2 id="report-title">Interview Complete</h2>
+                <p id="report-subtitle">Here's your performance breakdown</p>
+            </div>
+        </div>
+
+        <div class="report-grid">
+            <!-- Score card -->
+            <div class="report-card score-card">
+                <div class="score-ring-wrap">
+                    <svg class="score-ring" viewBox="0 0 120 120">
+                        <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="8"/>
+                        <circle cx="60" cy="60" r="50" fill="none" stroke="var(--accent)" stroke-width="8"
+                            stroke-dasharray="314" stroke-dashoffset="314"
+                            stroke-linecap="round" id="score-circle" transform="rotate(-90 60 60)"/>
+                    </svg>
+                    <div class="score-center">
+                        <div class="score-big" id="score-big">0</div>
+                        <div class="score-sub">/ 10</div>
+                    </div>
+                </div>
+                <div class="score-label">Overall Score</div>
+                <div class="recommendation-badge" id="rec-badge">—</div>
+            </div>
+
+            <!-- Stats -->
+            <div class="report-card stats-card">
+                <div class="stats-title">Session Stats</div>
+                <div class="stat-row"><span>Questions Answered</span><strong id="stat-questions">—</strong></div>
+                <div class="stat-row"><span>Total Words Spoken</span><strong id="stat-words">—</strong></div>
+                <div class="stat-row"><span>Avg Words/Answer</span><strong id="stat-avg-words">—</strong></div>
+                <div class="stat-row"><span>Total Filler Words</span><strong id="stat-fillers" class="amber">—</strong></div>
+            </div>
+
+            <!-- Assessment -->
+            <div class="report-card assessment-card">
+                <div class="stats-title">AI Assessment</div>
+                <p id="overall-assessment" class="assessment-text">—</p>
+                <div class="highlight-row">
+                    <div class="highlight green">
+                        <div class="hl-label">Top Strength</div>
+                        <div id="top-strength">—</div>
+                    </div>
+                    <div class="highlight amber">
+                        <div class="hl-label">Priority to Improve</div>
+                        <div id="top-priority">—</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filler breakdown -->
+            <div class="report-card filler-card">
+                <div class="stats-title">Filler Word Breakdown</div>
+                <div id="filler-chart-area" class="filler-chart-area"></div>
+            </div>
+
+            <!-- Score per question -->
+            <div class="report-card scores-card">
+                <div class="stats-title">Score Per Question</div>
+                <div class="score-bars" id="score-bars"></div>
+            </div>
+
+            <!-- Next steps -->
+            <div class="report-card nextsteps-card">
+                <div class="stats-title">Your Action Plan</div>
+                <ol class="next-steps-list" id="next-steps-list"></ol>
+            </div>
+        </div>
+
+        <div class="report-actions">
+            <button class="restart-btn" onclick="restartApp()">
+                Start New Interview
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="loading-overlay" id="loading-overlay" style="display:none">
+    <div class="spinner"></div>
+    <div class="loading-text" id="loading-text">Analyzing your answer...</div>
+</div>
+
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
